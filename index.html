@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nidra 100 to Zzz: Count down to sleep</title>
-<meta name="theme-color" content="#0e1030">
+<meta name="theme-color" content="#2C5BBF">
 <meta name="description" content="Nidra 100 to Zzz: count down to sleep. A calm voice counts from 100 to 1 as you drift off.">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* pick day or night look before the page draws */
+(function(){var l='auto';try{l=(JSON.parse(localStorage.getItem('nidra_settings')||'{}').look)||'auto'}catch(e){}
+var h=new Date().getHours(),r=l==='auto'?((h>=6&&h<19)?'day':'night'):l;document.documentElement.setAttribute('data-look',r)})();
+</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,112 +22,158 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: hushed, slow, kind. A bedside thing, not a gadget.
-IDEA: a night sky seen from a pillow; the number is the moon you drift past.
-PICTURE: one large soft numeral glowing over a deep indigo field with faint stars.
-COLOUR and TYPE: indigo night #0e1030, moonlight #f1e9d2, one lavender accent #a99bff; Fraunces light for the number, Figtree for controls.
-LAYOUT: one calm column; numeral up top, a few big choice pills, one Start button.
+VOICE: calm, kind, a bedside thing, not a gadget.
+IDEA: a sky over soft waves. Bright clear blue by day, deep dusk blue at night.
+PICTURE: the big number floats in a blue sky band with a crescent moon, waves roll down into the controls.
+COLOUR and TYPE: day sky #4A86E8 over #F4F8FF, night sky #2C5BBF over #0E1A45, white moon; Fraunces for the number, Figtree for controls.
+LAYOUT: one calm column; sky band with title and number, then pills, then Start.
 */
-:root{color-scheme:dark;--bg:#0e1030;--bg2:#171a45;--ink:#f1e9d2;--mute:#a9a6c4;--acc:#a99bff;--line:rgba(241,233,210,.14)}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+  --bg:#0E1A45;--ink:#F2F6FF;--mute:#A9BCE6;--line:rgba(242,246,255,.16);--acc:#A9C6F2;--accink:#0E1A45;--accsoft:rgba(169,198,242,.12);
+  --card:rgba(255,255,255,.05);--field:#0A1436;--sheet:#13225A;--link:#A9C6F2;--btn:#F2F6FF;--btnink:#0E1A45;--err:#FFB4A8;
+  --hero1:#2C5BBF;--hero2:#1A3577;--wave1:rgba(169,198,242,.22);--wave2:rgba(169,198,242,.12);--glow:rgba(169,198,242,.45)}
+:root[data-look=day]{color-scheme:light;
+  --bg:#F4F8FF;--ink:#16306B;--mute:#5B6F9E;--line:rgba(22,48,107,.16);--acc:#3D7FE0;--accink:#FFFFFF;--accsoft:rgba(61,127,224,.08);
+  --card:#FFFFFF;--field:#FFFFFF;--sheet:#FFFFFF;--link:#2F64C9;--btn:#2F64C9;--btnink:#FFFFFF;--err:#B3261E;
+  --hero1:#4A86E8;--hero2:#6E9FEE;--wave1:rgba(255,255,255,.34);--wave2:rgba(255,255,255,.2);--glow:rgba(255,255,255,.55)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.stars{position:fixed;inset:0;pointer-events:none;opacity:.7}
-main{position:relative;max-width:520px;margin:0 auto;padding:28px 20px 40px}
-h1{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 22px}
-.moon{display:grid;place-items:center;height:200px;margin:0 0 18px}
-.moon span{font:300 120px/1 Fraunces,Georgia,serif;color:var(--ink);text-shadow:0 0 40px rgba(241,233,210,.35)}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background .6s,color .6s}
+button{font-family:inherit}
+/* sky band */
+.hero{position:relative;background:linear-gradient(180deg,var(--hero1),var(--hero2));color:#fff;padding-top:env(safe-area-inset-top)}
+.hero-in{position:relative;max-width:520px;margin:0 auto;padding:28px 20px 0}
+.deco{position:absolute;top:18px;right:14px;width:120px;height:96px;pointer-events:none}
+.waves{display:block;width:100%;height:64px;margin-top:-8px}
+.waves .w1{fill:var(--wave1)}.waves .w2{fill:var(--wave2)}.waves .w3{fill:var(--bg);transition:fill .6s}
+h1{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance;max-width:70%}
+.sub{color:rgba(255,255,255,.85);margin:0 0 22px}
+.moon{display:grid;place-items:center;height:180px;margin:0}
+.moon span{font:300 120px/1 Fraunces,Georgia,serif;color:#fff;text-shadow:0 0 44px var(--glow)}
+main{position:relative;max-width:520px;margin:0 auto;padding:6px 20px 40px}
 .group{margin:0 0 18px}
 .group h2{font:600 14px/1.2 Figtree,sans-serif;color:var(--mute);margin:0 0 8px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
-.pill{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
-.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#14123a}
-.pill:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:center}
-
-.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
-.start{width:100%;min-height:58px;margin-top:10px;border:0;border-radius:18px;background:var(--ink);color:#14123a;font:600 18px Figtree,sans-serif;cursor:pointer}
+.pill{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.pill:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:500 15px Figtree,sans-serif;cursor:pointer}
+.start{width:100%;min-height:58px;margin-top:10px;border:0;border-radius:18px;background:var(--btn);color:var(--btnink);font:600 18px Figtree,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,50,120,.18)}
 .note{color:var(--mute);font-size:13px;margin:14px 0 0}
-.install{display:none;gap:12px;align-items:center;margin:0 0 20px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(169,155,255,.08)}
+/* cards inside the sky */
+.install{display:none;gap:12px;align-items:center;margin:0 0 18px;padding:12px 14px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(255,255,255,.14)}
 .install.on{display:flex}
 .install img{width:40px;height:40px;border-radius:10px;flex:none}
 .install p{margin:0;flex:1;font-size:14px;line-height:1.35}
-.install button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:#14123a;font:600 15px Figtree,sans-serif;cursor:pointer}
-.install .x{background:none;color:var(--mute);padding:0 6px;font-size:20px}
-.checkin{display:none;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(241,233,210,.06)}
+.install button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:#1E4FB5;font:600 15px Figtree,sans-serif;cursor:pointer}
+.install .x{background:none;color:rgba(255,255,255,.85);padding:0 6px;font-size:20px}
+.checkin{display:none;margin:0 0 18px;padding:16px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(255,255,255,.14)}
 .checkin.on{display:block}
 .checkin p{margin:0 0 12px;font:500 17px/1.3 Fraunces,Georgia,serif}
 .checkin .top{display:flex;gap:8px;align-items:flex-start}.checkin .top p{flex:1}
+.checkin .ghost{border-color:rgba(255,255,255,.35)}
+.checkin .small,.checkin p.small{color:rgba(255,255,255,.9);font:400 14px/1.4 Figtree,sans-serif;margin:10px 0 0}
 .outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.out{min-height:52px;padding:8px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:500 14px/1.2 Figtree,sans-serif;cursor:pointer}
-.out[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#14123a}
+.out{min-height:52px;padding:8px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px/1.2 Figtree,sans-serif;cursor:pointer}
+.out[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.checkin .out{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
+.checkin .out[aria-pressed=true]{background:#fff;color:#1E4FB5}
+.sharebox{display:none;margin-top:12px}
+.sharebox.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sharebox span{flex:1 1 160px;font-size:14px}
+.sharebox button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#fff;color:#1E4FB5;font:600 15px Figtree,sans-serif;cursor:pointer}
 .out:focus-visible,.link:focus-visible,.sheet input:focus-visible,.sheet textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.link{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0;border:0;background:none;color:var(--acc);font:600 15px Figtree,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-#fb{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(5,6,20,.7);z-index:5}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:var(--link);font:600 15px Figtree,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+#fb{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(8,18,50,.55);z-index:5}
 #fb.on{display:flex}
-.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 20px max(22px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#151842;border:1px solid var(--line);border-bottom:0}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 20px max(22px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-bottom:0}
 .sheet h2{font:500 24px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
 .sheet label{display:block;font:600 14px Figtree,sans-serif;color:var(--mute);margin:16px 0 8px}
-.sheet textarea,.sheet input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f1235;color:var(--ink);font:16px/1.4 Figtree,sans-serif}
+.sheet textarea,.sheet input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:16px/1.4 Figtree,sans-serif}
 .sheet textarea{min-height:110px;resize:vertical}
 .sheet .row2{display:flex;gap:10px;margin-top:18px}
 .sheet .row2 button{flex:1;min-height:52px;border-radius:14px;font:600 16px Figtree,sans-serif;cursor:pointer}
-.sheet .send{border:0;background:var(--ink);color:#14123a}.sheet .send:disabled{opacity:.5}
+.sheet .send{border:0;background:var(--btn);color:var(--btnink)}.sheet .send:disabled{opacity:.5}
 .sheet .cancel{border:1px solid var(--line);background:none;color:var(--ink)}
 .small{color:var(--mute);font-size:13px;margin:6px 0 0}
 .msg{min-height:20px;margin:12px 0 0;font-size:14px}
+.hear{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:10px;padding:0 16px;border-radius:14px;border:1.5px solid var(--acc);background:var(--accsoft);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.hear small{margin-left:auto;color:var(--mute);font:500 13px Figtree,sans-serif}
+.hear .ic-stop{display:none}.hear[aria-pressed=true] .ic-stop{display:block}.hear[aria-pressed=true] .ic-play{display:none}
+.hear:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
-.foot .link{margin-top:0}
 .info{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font:500 14px Figtree,sans-serif;cursor:pointer}
 .info[aria-expanded=true]{color:var(--ink)}
 .info:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
-.tip{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(241,233,210,.06);color:var(--mute);font-size:13px;line-height:1.5}
-/* running view */
-#run{position:fixed;inset:0;background:#000;display:none;place-items:center;cursor:pointer;transition:background 3s}
+.tip{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--mute);font-size:13px;line-height:1.5}
+.look{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.look>span{font:600 14px Figtree,sans-serif;color:var(--mute)}
+.look .pill{min-height:40px;padding:6px 14px;font-size:14px}
+#err{color:var(--err)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:#16306B;color:#fff;font:500 15px Figtree,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9;max-width:90vw;text-align:center}
+/* running view (always dark) */
+#run{position:fixed;inset:0;background:#000;display:none;place-items:center;cursor:pointer;z-index:4}
 #run.on{display:grid}
-#num{font:300 clamp(90px,30vw,180px)/1 Fraunces,Georgia,serif;color:var(--ink);opacity:.9;transition:opacity 1.6s ease}
+#num{font:300 clamp(90px,30vw,180px)/1 Fraunces,Georgia,serif;color:#F2F6FF;opacity:.9;transition:opacity 1.6s ease}
 #run.dim #num{opacity:.08}
-#hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:var(--mute);font-size:14px;transition:opacity 1.5s}
+#hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#A9BCE6;font-size:14px;transition:opacity 1.5s}
 #run.dim #hint{opacity:0}
-#stop{position:absolute;top:20px;right:20px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 15px Figtree,sans-serif;transition:opacity 1.5s}
+#stop{position:absolute;top:20px;right:20px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(242,246,255,.2);background:none;color:#F2F6FF;font:500 15px Figtree,sans-serif;transition:opacity 1.5s}
 #run.dim #stop{opacity:0}
-@media (prefers-reduced-motion:reduce){#num,#hint,#stop{transition:none}}
+@media (prefers-reduced-motion:reduce){#num,#hint,#stop,body,.waves .w3{transition:none}}
 </style>
 </head>
 <body>
-<svg class="stars" aria-hidden="true" id="stars"></svg>
-<main>
-  <h1>Nidra 100 to Zzz</h1>
-  <p class="sub">Count down to sleep.</p>
+<header class="hero">
+  <div class="hero-in">
+    <svg class="deco" viewBox="0 0 120 96" aria-hidden="true">
+      <path d="M78 14a30 30 0 1 0 26 44a24 24 0 1 1-26-44z" fill="#fff" opacity=".95"/>
+      <path d="M30 20l2.2 5.8L38 28l-5.8 2.2L30 36l-2.2-5.8L22 28l5.8-2.2z" fill="#fff" opacity=".9"/>
+      <path d="M112 12l1.4 3.6L117 17l-3.6 1.4L112 22l-1.4-3.6L107 17l3.6-1.4z" fill="#fff" opacity=".85"/>
+      <circle cx="48" cy="70" r="1.8" fill="#fff" opacity=".7"/><circle cx="12" cy="56" r="1.4" fill="#fff" opacity=".6"/>
+    </svg>
+    <h1>Nidra 100 to Zzz</h1>
+    <p class="sub">Count down to sleep.</p>
 
-  <div class="install" id="install">
-    <img src="icons/icon-192.png" alt="">
-    <p id="installText">Add Nidra 100 to your home screen. It opens like an app.</p>
-    <button id="installBtn">Install</button>
-    <button class="x" id="installX" aria-label="Dismiss">×</button>
-  </div>
-
-  <section class="checkin" id="checkin" aria-live="polite">
-    <div class="top"><p id="ciQ">Did Nidra help you sleep last night?</p><button class="ghost" id="ciX" aria-label="Dismiss" style="min-height:36px;padding:0 10px">×</button></div>
-    <div class="outs" id="ciOuts">
-      <button class="out" data-o="asleep">Fell asleep</button>
-      <button class="out" data-o="drowsy">Got drowsy</button>
-      <button class="out" data-o="no_help">Didn’t help</button>
+    <div class="install" id="install">
+      <img src="icons/icon-192.png" alt="">
+      <p id="installText">Add Nidra 100 to your home screen. It opens like an app.</p>
+      <button id="installBtn">Install</button>
+      <button class="x" id="installX" aria-label="Dismiss">×</button>
     </div>
-    <p class="small" id="ciMsg" style="margin-top:10px"></p>
-  </section>
 
-  <div class="moon" aria-hidden="true"><span id="preview">100</span></div>
+    <section class="checkin" id="checkin" aria-live="polite">
+      <div class="top"><p id="ciQ">Did Nidra help you sleep last night?</p><button class="ghost" id="ciX" aria-label="Dismiss" style="min-height:36px;padding:0 10px;color:#fff">×</button></div>
+      <div class="outs" id="ciOuts">
+        <button class="out" data-o="asleep">Fell asleep</button>
+        <button class="out" data-o="drowsy">Got drowsy</button>
+        <button class="out" data-o="no_help">Didn’t help</button>
+      </div>
+      <p class="small" id="ciMsg" style="margin-top:10px"></p>
+      <div class="sharebox" id="ciShare"><span>Know someone who can’t sleep? Pass it on.</span><button id="ciShareBtn">Share</button></div>
+    </section>
 
-  <div class="group"><h2>Voice</h2><div class="row">
-    <div class="pills" data-k="voice" style="flex:1">
+    <div class="moon" aria-hidden="true"><span id="preview">100</span></div>
+  </div>
+  <svg class="waves" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 22 C60 6 120 6 200 20 S330 38 400 16 V64 H0z"/>
+    <path class="w2" d="M0 36 C70 22 140 26 210 36 S340 48 400 30 V64 H0z"/>
+    <path class="w3" d="M0 48 C80 36 150 40 220 48 S350 58 400 44 V64 H0z"/>
+  </svg>
+</header>
+<main>
+  <div class="group"><h2>Voice</h2>
+    <div class="pills" data-k="voice">
       <button class="pill" data-v="alisa">Alisa</button>
       <button class="pill" data-v="noah">Noah</button>
     </div>
-    <button class="ghost" id="try" aria-label="Listen to a sample of this voice">Listen</button>
-  </div></div>
+    <button class="hear" id="try" aria-pressed="false">
+      <svg class="ic-play" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 4.2v11.6L15.6 10z" fill="currentColor"/></svg>
+      <svg class="ic-stop" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg>
+      <span id="tryText">Hear Alisa</span><small>12 sec</small>
+    </button>
+  </div>
 
   <div class="group"><h2>Pace</h2><div class="pills" data-k="pace">
     <button class="pill" data-v="slow">Slow</button>
@@ -144,6 +195,10 @@ h1{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance}
   <button class="start" id="go">Start counting</button>
   <p class="note" id="len"></p>
   <p class="note">You can lock your phone. The countdown keeps playing.</p>
+  <button class="share" id="shareBtn">
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2.5v10M6.2 6.2L10 2.5l3.8 3.7M4 10.5v5.5h12v-5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Share Nidra 100
+  </button>
   <div class="foot">
     <button class="link" id="fbOpen">Send feedback</button>
     <button class="info" id="infoBtn" aria-expanded="false" aria-controls="infoTip" aria-label="About your data">
@@ -152,7 +207,12 @@ h1{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance}
     </button>
   </div>
   <p class="tip" id="infoTip" hidden>We count anonymous usage (opens, settings used) to improve the app. No name or location is collected. Your email is stored only if you add it to feedback.</p>
-  <p class="note" id="err" role="alert" style="color:#ffb4a8"></p>
+  <div class="look"><span id="lookLbl">Look</span><div class="pills" data-k="look" role="group" aria-labelledby="lookLbl">
+    <button class="pill" data-v="auto">Auto</button>
+    <button class="pill" data-v="day">Day</button>
+    <button class="pill" data-v="night">Night</button>
+  </div></div>
+  <p class="note" id="err" role="alert"></p>
 </main>
 
 <div id="run" role="button" aria-label="Tap to show controls">
@@ -189,7 +249,7 @@ h1{font:500 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance}
 /* ===== Anonymous analytics (Supabase) ===== */
 const SUPABASE_URL='https://befufairivyojcyxssla.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_Yr6cFJT68LhnkOuf60KwIg_troW0qif';   // public key: can only add rows
-const APP_VERSION='0.6.1';
+const APP_VERSION='0.8';
 
 const T=(()=>{
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -215,6 +275,14 @@ const T=(()=>{
         headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Prefer:'return=minimal'},
         body:JSON.stringify(batch)});
       if(r.ok){q=q.slice(batch.length);keep()}
+      else if(r.status>=400&&r.status<500){
+        // a row the database refuses (e.g. a new event type before its SQL is run): send one by one, drop refused rows
+        for(const row of batch){
+          try{await fetch(`${SUPABASE_URL}/rest/v1/cts_events`,{method:'POST',
+            headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Prefer:'return=minimal'},body:JSON.stringify([row])})}catch(e){busy=false;return}
+        }
+        q=q.slice(batch.length);keep();
+      }
     }catch(e){}
     busy=false;
   }
@@ -231,22 +299,25 @@ const T=(()=>{
   }
   return {track,first,post,device:id,os};
 })();
-T.track('app_open',{first_open:T.first,referrer:document.referrer?new URL(document.referrer).hostname:''});
+{const qs=new URLSearchParams(location.search);
+ T.track('app_open',{first_open:T.first,referrer:document.referrer?new URL(document.referrer).hostname:'',src:(qs.get('src')||qs.get('source')||'').slice(0,40)});}
 /* ===== end analytics ===== */
 
 const $=s=>document.querySelector(s);
-let st={voice:'alisa',pace:'slower',mode:'100',sound:'rain'};
+let st={voice:'alisa',pace:'slower',mode:'100',sound:'rain',look:'auto'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('nidra_settings')||'{}'))}catch(e){}
 if(!['alisa','noah'].includes(st.voice))st.voice='alisa';
 if(!['50','100'].includes(st.mode))st.mode='100';
+if(!['auto','day','night'].includes(st.look))st.look='auto';
+function applyLook(){
+  const h=new Date().getHours(),r=st.look==='auto'?((h>=6&&h<19)?'day':'night'):st.look;
+  document.documentElement.setAttribute('data-look',r);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',r==='day'?'#4A86E8':'#2C5BBF');
+}
+applyLook();setInterval(applyLook,60000);
 const save=()=>{try{localStorage.setItem('nidra_settings',JSON.stringify(st))}catch(e){}};
 
-/* stars */
-const sv=$('#stars');
-const drawStars=()=>{const W=innerWidth,H=innerHeight;let h='';let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
-  for(let i=0;i<70;i++){h+=`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H*.7).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#f1e9d2" opacity="${(r()*.6+.2).toFixed(2)}"/>`}
-  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('width',W);sv.setAttribute('height',H);sv.innerHTML=h};
-drawStars();addEventListener('resize',drawStars);
+
 
 /* track index (timestamps of each number) */
 let INDEX=null;
@@ -272,16 +343,21 @@ document.querySelectorAll('.pills').forEach(g=>{
   sync();
 });
 $('#preview').textContent=st.mode;
+document.querySelector('.pills[data-k="look"]').addEventListener('click',()=>applyLook());
 
 /* voice sample */
 const sample=$('#sample');
+const vname=()=>st.voice==='noah'?'Noah':'Alisa';
+function hearLabel(playing){$('#try').setAttribute('aria-pressed',!!playing);$('#tryText').textContent=playing?'Stop preview':`Hear ${vname()}`}
+hearLabel(false);
+document.querySelector('.pills[data-k="voice"]').addEventListener('click',()=>{if(!sample.paused)sample.pause();hearLabel(false)});
 $('#try').addEventListener('click',()=>{
+  if(!sample.paused){sample.pause();hearLabel(false);return}
   T.track('voice_preview',{voice:st.voice});
-  if(!sample.paused&&sample.dataset.v===st.voice){sample.pause();$('#try').textContent='Listen';return}
   sample.src=`tracks/sample-${st.voice}.mp3`;sample.dataset.v=st.voice;sample.currentTime=0;
-  sample.play().then(()=>$('#try').textContent='Pause').catch(()=>{});
+  sample.play().then(()=>hearLabel(true)).catch(()=>hearLabel(false));
 });
-sample.addEventListener('ended',()=>$('#try').textContent='Listen');
+sample.addEventListener('ended',()=>hearLabel(false));
 
 /* playback */
 const player=$('#player'),run=$('#run'),num=$('#num');
@@ -319,7 +395,7 @@ function stopAll(){
   run.classList.remove('on','dim');
 }
 $('#go').addEventListener('click',()=>{
-  $('#err').textContent='';sample.pause();$('#try').textContent='Listen';
+  $('#err').textContent='';sample.pause();hearLabel(false);
   const name=trackName();
   stamps=INDEX&&INDEX[name]?INDEX[name].stamps:[];
   player.src=`tracks/${name}.mp3`;
@@ -341,6 +417,22 @@ run.addEventListener('click',e=>{if(e.target.id==='stop'){logStop();stopAll();re
   const b=$('#infoBtn'),t=$('#infoTip');
   b.addEventListener('click',()=>{const o=t.hidden;t.hidden=!o;b.setAttribute('aria-expanded',o)});
 }
+
+/* ===== Share ===== */
+function toast(text){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+async function shareApp(where){
+  const url=location.origin+location.pathname.replace(/index\.html$/,'')+'?src=share';
+  const text='This helps me fall asleep. A calm voice counts down from 100. Free:';
+  if(navigator.share){
+    try{await navigator.share({title:'Nidra 100 to Zzz',text,url});T.track('share',{where,method:'share_sheet'})}
+    catch(e){/* closed the share menu */}
+    return;
+  }
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it anywhere.');T.track('share',{where,method:'copy'})}
+  catch(e){toast(url)}
+}
+$('#shareBtn').addEventListener('click',()=>shareApp('footer'));
+$('#ciShareBtn').addEventListener('click',()=>shareApp('checkin'));
 
 /* ===== Feedback ===== */
 const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -364,7 +456,9 @@ const sendFeedback=row=>T.post('cts_feedback',{device_id:T.device,os:T.os,app_ve
     const b=e.target.closest('.out');if(!b)return;
     card.querySelectorAll('.out').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.disabled=true});
     const ok=await sendFeedback({kind:'morning',outcome:b.dataset.o,context:ctx()});
-    if(ok){done();$('#ciMsg').textContent='Thank you! Sleep well tonight.';setTimeout(()=>card.classList.remove('on'),2200)}
+    if(ok){done();
+      if(b.dataset.o==='asleep'){$('#ciMsg').textContent='Lovely! Sleep well tonight.';$('#ciShare').classList.add('on')}
+      else{$('#ciMsg').textContent='Thank you! Sleep well tonight.';setTimeout(()=>card.classList.remove('on'),2200)}}
     else{$('#ciMsg').textContent='Couldn’t send. Check your connection and tap again.';card.querySelectorAll('.out').forEach(x=>x.disabled=false)}
   });
 }
