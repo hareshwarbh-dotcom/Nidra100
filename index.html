@@ -219,7 +219,7 @@ body.running .startbar{visibility:hidden}
   <div class="group"><h2>Style</h2>
     <div class="pills" data-k="style">
       <button class="pill" data-v="count">Count</button>
-      <button class="pill" data-v="breathe">Breathe with me</button>
+      <button class="pill" data-v="breathe">Breathe with waves</button>
       <button class="pill lock" data-feat="picture" aria-label="Picture mode, coming soon in Thookam Plus"><svg class="lki" viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Picture <span class="soon">Soon</span></button>
     </div>
     <p class="note" id="styleNote" style="margin-top:8px"></p>
@@ -253,7 +253,6 @@ body.running .startbar{visibility:hidden}
     <button class="pill" data-v="none">None</button>
     <button class="pill" data-v="rain">Rain</button>
     <button class="pill" data-v="hum">Deep hum</button>
-    <button class="pill lock" data-feat="sounds" aria-label="Ocean sound, coming soon in Thookam Plus"><svg class="lki" viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Ocean <span class="soon">Soon</span></button>
   </div>
   <button class="offline lock" data-feat="offline" aria-label="Download for offline, coming soon in Thookam Plus">
     <span><svg class="lki" viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Download for offline <span class="soon">Soon</span></span>
@@ -287,7 +286,7 @@ body.running .startbar{visibility:hidden}
     <p class="joined" id="plusJoined" hidden>You’re on the list. We’ll email you when Thookam Plus is ready.</p>
     <ul class="feats" id="plusFeats">
       <li data-feat="voices"><span>More voices</span><em>You tapped this</em></li>
-      <li data-feat="sounds"><span>More sounds: ocean, fan</span><em>You tapped this</em></li>
+      <li data-feat="sounds"><span>More sounds: fan, forest</span><em>You tapped this</em></li>
       <li data-feat="offline"><span>Download for offline</span><em>You tapped this</em></li>
       <li data-feat="picture"><span>Picture mode: a calm image with each number</span><em>You tapped this</em></li>
       <li data-feat="history"><span>Sleep history</span><em>You tapped this</em></li>
@@ -342,7 +341,7 @@ body.running .startbar{visibility:hidden}
 /* ===== Anonymous analytics (Supabase) ===== */
 const SUPABASE_URL='https://befufairivyojcyxssla.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_Yr6cFJT68LhnkOuf60KwIg_troW0qif';   // public key: can only add rows
-const APP_VERSION='1.2.1';
+const APP_VERSION='1.2.3';
 
 const T=(()=>{
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -452,7 +451,7 @@ function setDial(frac){const lit=Math.ceil(frac*TICKS);if(lit===dialLit)return;d
 function applyStyle(){
   const b=st.style==='breathe';
   $('#paceGroup').classList.toggle('hidden',b);
-  $('#styleNote').textContent=b?'One number on each slow out-breath. Breathe in as the sound rises.':'';
+  $('#styleNote').textContent=b?'Breathe in as the wave rises. Breathe out as it falls, with each number.':'';
   document.querySelectorAll('.pills[data-k="mode"] .pill').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===st.mode));
   $('#preview').textContent=st.mode;showLen();
 }
@@ -536,7 +535,7 @@ $('#go').addEventListener('click',()=>{
   running=true;completed=false;startedAt=Date.now();
   cur=+st.mode;num.textContent=cur;dialLit=-1;setDial(1);document.body.classList.add('running');
   inhale=(INDEX&&INDEX[name]&&INDEX[name].inhale)||0;run.classList.toggle('breathe',!!inhale);$('#phase').textContent='';
-  $('#hint').textContent=inhale?'Breathe in slowly… and breathe out as you hear each number.':'Close your eyes. You can lock your phone.';
+  $('#hint').textContent=inhale?'Breathe in as the wave rises… breathe out with each number.':'Close your eyes. You can lock your phone.';
   run.classList.add('on');wake();mediaSession();
   const go=()=>{if(off)try{player.currentTime=off}catch(e){} return player.play()};
   (off?new Promise(r=>{player.addEventListener('loadedmetadata',r,{once:true});player.load()}).then(go):go())
