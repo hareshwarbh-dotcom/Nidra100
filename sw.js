@@ -1,6 +1,6 @@
 // Thookam — offline support.
 // Bump VERSION whenever you upload new files, so phones pick up the update.
-const VERSION = 'thookam-v11';
+const VERSION = 'thookam-v13';
 const CORE = [
   './',
   './index.html',
