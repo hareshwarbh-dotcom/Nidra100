@@ -164,10 +164,11 @@ main{padding:0 20px 32px}
 .group{margin:0 0 12px}.group h2{margin:0 0 6px;font-size:13px}
 .group .pill{min-height:38px;padding:6px 11px}
 #styleNote{margin-top:6px!important;font-size:13px}
-.startbar{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:12px 20px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 22px)}
+.startbar{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:12px 20px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 22px)}
 .startbar .start{margin:0 auto}.startbar #len{margin:6px 0 0}
 /* run dial shrinks as the count comes down */
-.rundial{transition:transform 1.2s ease}
+.rundial{transition:transform 1.2s ease;will-change:transform}
+body.running .startbar{visibility:hidden}
 #run.dim #num{opacity:.08}#run.dim .rundial .dial{opacity:.1}
 #hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#A9BCE6;font-size:14px;transition:opacity 1.5s}
 #run.dim #hint{opacity:0}
@@ -341,7 +342,7 @@ main{padding:0 20px 32px}
 /* ===== Anonymous analytics (Supabase) ===== */
 const SUPABASE_URL='https://befufairivyojcyxssla.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_Yr6cFJT68LhnkOuf60KwIg_troW0qif';   // public key: can only add rows
-const APP_VERSION='1.2';
+const APP_VERSION='1.2.1';
 
 const T=(()=>{
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -445,7 +446,8 @@ function buildDial(svg){let s='';for(let i=0;i<TICKS;i++){const a=i/TICKS*2*Math
   s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}svg.innerHTML=s;return [...svg.querySelectorAll('line')]}
 buildDial($('#heroDial'));
 const runTicks=buildDial($('#runDial'));
-function setDial(frac){const lit=Math.ceil(frac*TICKS);runTicks.forEach((l,i)=>l.style.opacity=i<lit?'.9':'0');$('#run .rundial').style.transform=`scale(${(.62+.38*frac).toFixed(3)})`}
+let dialLit=-1;
+function setDial(frac){const lit=Math.ceil(frac*TICKS);if(lit===dialLit)return;dialLit=lit;runTicks.forEach((l,i)=>l.style.opacity=i<lit?'.9':'0');$('#run .rundial').style.transform=`scale(${(.62+.38*frac).toFixed(3)})`}
 /* style: Count or Breathe (each remembers its own starting number) */
 function applyStyle(){
   const b=st.style==='breathe';
@@ -501,7 +503,7 @@ function tick(){
   const t=player.currentTime;cur=Math.min(numberAt(t),+st.mode);
   if(stamps.length&&t>=stamps[stamps.length-1][1]+1&&!completed){completed=true;num.textContent='';$('#hint').textContent='Goodnight.';
     T.track('session_complete',{...P(),minutes:mins()})}
-  else if(!completed){num.textContent=cur;const top=st.mode==='50'?50:100;setDial(Math.max(0,Math.min(1,(cur-1)/(top-1))));if(inhale)breathe(t)}
+  else if(!completed){if(num.textContent!=String(cur))num.textContent=cur;const top=st.mode==='50'?50:100;setDial(Math.max(0,Math.min(1,(cur-1)/(top-1))));if(inhale)breathe(t)}
   if(document.visibilityState==='visible')requestAnimationFrame(tick);
 }
 document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')requestAnimationFrame(tick)});
@@ -522,7 +524,7 @@ function mediaSession(){
 }
 function logStop(){if(running&&!completed)T.track('session_stop',{at:cur,...P(),minutes:mins()})}
 function stopAll(){
-  running=false;clearTimeout(dimT);player.pause();player.removeAttribute('src');player.load();
+  running=false;document.body.classList.remove('running');clearTimeout(dimT);player.pause();player.removeAttribute('src');player.load();
   run.classList.remove('on','dim');
 }
 $('#go').addEventListener('click',()=>{
@@ -532,7 +534,7 @@ $('#go').addEventListener('click',()=>{
   player.src=`tracks/${name}.mp3`;
   const off=startAt();
   running=true;completed=false;startedAt=Date.now();
-  cur=+st.mode;num.textContent=cur;setDial(1);
+  cur=+st.mode;num.textContent=cur;dialLit=-1;setDial(1);document.body.classList.add('running');
   inhale=(INDEX&&INDEX[name]&&INDEX[name].inhale)||0;run.classList.toggle('breathe',!!inhale);$('#phase').textContent='';
   $('#hint').textContent=inhale?'Breathe in slowly… and breathe out as you hear each number.':'Close your eyes. You can lock your phone.';
   run.classList.add('on');wake();mediaSession();
