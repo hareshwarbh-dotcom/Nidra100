@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.cornerseat.thookam",
+        "sha256_cert_fingerprints": ["0E:BF:20:07:44:3B:A7:34:6C:96:67:12:6B:B8:4B:79:4E:7B:3C:60:7A:68:7D:75:E8:6A:B8:50:0C:69:74:05"]
+      }
+    }]
