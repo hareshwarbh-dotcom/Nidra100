@@ -1,7 +1,7 @@
 {
-  "name": "Nidra 100 to Zzz",
-  "short_name": "Nidra 100",
-  "description": "Count down to sleep. A calm voice counts from 100 to 1 as you drift off.",
+  "name": "Thookam: Count to Sleep",
+  "short_name": "Thookam",
+  "description": "Count to sleep. A calm voice counts down slowly from 100 as you drift off.",
   "start_url": "./index.html?source=homescreen",
   "scope": "./",
   "id": "./",

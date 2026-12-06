@@ -1,6 +1,6 @@
-// Nidra 100 to Zzz — offline support.
+// Thookam — offline support.
 // Bump VERSION whenever you upload new files, so phones pick up the update.
-const VERSION = 'nidra100-v9';
+const VERSION = 'thookam-v11';
 const CORE = [
   './',
   './index.html',
